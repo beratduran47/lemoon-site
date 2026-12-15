@@ -158,9 +158,12 @@ fm.addEventListener('input',()=>{try{localStorage.setItem('lm-form',JSON.stringi
 /* scroll loop */
 const nav=$('#nav'),dks=$$('.dk,.mq'),upb=$('#up'),upc=$('#upc');
 upb.addEventListener('click',()=>LEN?LEN.scrollTo(0,{duration:1.6}):scrollTo({top:0,behavior:RM?'auto':'smooth'}));let tk=false;
+/* menu: mark the section in view; blocks without their own link count towards the one before */
+const NL=$$('#mn a').map(a=>[a,$(a.getAttribute('href'))]);
 const cl=(a,b,v)=>Math.max(a,Math.min(b,v));
 const onS=()=>{tk=false;const y=scrollY,vh=innerHeight;vel+=(y-lastY);nav.classList.toggle('s',y>20);nav.classList.toggle('hide',y>lastY&&y>vh*1.2&&!nav.classList.contains('open'));lastY=y;
  nav.classList.toggle('on-dk',dks.some(d=>{const r=d.getBoundingClientRect();return r.top<=40&&r.bottom>40}));
+ {let c=null;for(const [a,t] of NL)if(t.getBoundingClientRect().top<=vh*.45)c=a;for(const [a] of NL)a===c?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}
  /* moon */
  const r=st.getBoundingClientRect(),k=cl(0,1,-r.top/(r.height-vh));
  const k1=cl(0,1,k/.55);sh.setAttribute('cx',560-k1*250);
@@ -188,17 +191,13 @@ document.addEventListener('click',e=>{if(!nav.contains(e.target))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){menu(false);mb.focus()}});
 matchMedia('(max-width:820px)').addEventListener('change',()=>menu(false));
 
-/* nav scramble */
-const CH='abcçdefgğhıijklmnoöprsştuüvyz';
-$$('.scr').forEach(a=>{const o=a.textContent;a.addEventListener('mouseenter',()=>{if(RM)return;a.style.width=a.offsetWidth+'px';let f=0;const iv=setInterval(()=>{a.textContent=o.split('').map((c,i)=>i<f/2?c:CH[Math.floor(Math.random()*CH.length)]).join('');if(++f>o.length*2){clearInterval(iv);a.textContent=o;a.style.width=''}},28)})});
-
 /* cursor, magnet, footer tilt */
 if(!RM&&FINE){
  const cur=$('#cur'),clb=$('#clb');let cx=0,cy=0,tx=0,ty=0,cT=performance.now();
  addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY});
  const loop=t=>{const q=1-.8**Math.max(0,Math.min(3,(t-cT)*.06));cT=t;cx+=(tx-cx)*q;cy+=(ty-cy)*q;cur.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)};requestAnimationFrame(loop);
  document.addEventListener('mouseover',e=>{const t=e.target;let l='';
-  if(t.closest('#phy'))return;if(t.closest('.sc'))l='Kaydır';else if(t.closest('a,button,label'))l=(t.closest('[data-c]')||{}).dataset?.c||'Tıkla';
+  if(t.closest('#phy'))return;if(t.closest('.sc'))l='Kaydır';else if(t.closest('a,button,label')&&!t.closest('nav'))l=(t.closest('[data-c]')||{}).dataset?.c||'Tıkla';
   cur.classList.toggle('h',!!l);clb.textContent=l});
  $$('.mag').forEach(m=>{m.addEventListener('mousemove',e=>{const r=m.getBoundingClientRect();m.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.3}px,${(e.clientY-r.top-r.height/2)*.4}px)`});m.addEventListener('mouseleave',()=>m.style.transform='')});
  const gp=$('#gp'),gw=gp.firstElementChild;
