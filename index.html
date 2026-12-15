@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Lemoon kreatif ajans</title>
 <meta name="description" content="Lemoon, markaları taze fikirler ve sakin bir özgüvenle büyüten kreatif ajans. Marka kimliği, sosyal medya, reklam ve web: tek ekip, tek dil.">
 <link rel="canonical" href="https://lemoontr.com/">
@@ -401,8 +403,8 @@ footer .bt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;ma
 <button class="up" id="up" type="button" aria-label="Başa dön"><svg class="r" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="25" fill="none" stroke="#2a2a28" stroke-width="3"/><circle id="upc" cx="28" cy="28" r="25" fill="none" stroke="#E9D85C" stroke-width="3" stroke-dasharray="157" stroke-dashoffset="157" stroke-linecap="round"/></svg><svg class="l" viewBox="0 0 182.5 223.0" aria-hidden="true"><use href="#lm"/></svg></button>
 <div class="cur" id="cur" aria-hidden="true"><div class="d"></div><div class="lb" id="clb"></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js" integrity="sha384-OqQP3UcU7efkEYDRjGmQou2uEvzGFGRtwdYXTjnupeB9cWogSgQ4BOhyklFBYbBR" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha384-B2WBjDzEjJpYvhmi2UyEn7rektqkf5suS6sNoyyrf0EBAwBHdkiXxIlU0V5Ru2ed" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
