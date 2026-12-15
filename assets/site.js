@@ -98,7 +98,7 @@ const initPhy=()=>{
 document.fonts?.ready.then(initPhy)||initPhy();
 
 /* moon story */
-const st=$('#st'),sh=$('#sh'),lg=$('#lg'),mg=$('#mg'),txs=$$('#tx p'),bar=$('#bar'),ring=$('#ring');
+const st=$('#st'),sh=$('#sh'),lg=$('#lg'),mg=$('#mg'),segs=[...lg.children],txs=$$('#tx p'),bar=$('#bar'),ring=$('#ring');
 /* horizontal services */
 const hz=$('#hizmetler'),tr=$('#tr');
 const setHz=()=>{if(innerWidth<=820){hz.style.removeProperty('--hh');tr.style.transform='';return}const ex=tr.scrollWidth-innerWidth;hz.style.setProperty('--hh',(innerHeight+ex)+'px')};
@@ -166,8 +166,11 @@ const onS=()=>{tk=false;const y=scrollY,vh=innerHeight;vel+=(y-lastY);nav.classL
  {let c=null;for(const [a,t] of NL)if(t.getBoundingClientRect().top<=vh*.45)c=a;for(const [a] of NL)a===c?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}
  /* moon */
  const r=st.getBoundingClientRect(),k=cl(0,1,-r.top/(r.height-vh));
- const k1=cl(0,1,k/.55);sh.setAttribute('cx',560-k1*250);
- const k2=cl(0,1,(k-.5)/.35);lg.setAttribute('opacity',k2);mg.setAttribute('opacity',1-k2*.92);lg.setAttribute('transform',`translate(200 200) scale(${.8+k2*.55}) rotate(${-40+k2*40})`);
+ /* moon -> crescent -> rind: the final offset (45) and angle (-37deg) are those of the two arcs in the logo icon */
+ const es=x=>x*x*(3-2*x),off=400-354.7*es(cl(0,1,k/.52)),rot=es(cl(0,1,(k-.3)/.32));
+ sh.setAttribute('cx',200+off*.7955);sh.setAttribute('cy',200-off*.606);mg.setAttribute('transform',`rotate(${37.3*(1-rot)} 200 200)`);
+ /* segments open one after another from the middle of the slice */
+ segs.forEach((g,i)=>{const q=cl(0,1,(k-.56-i*.06)/.16),o=1-(1-q)**3;g.setAttribute('transform',`translate(116 106) rotate(${-50*(1-o)}) scale(${o}) translate(-116 -106)`)});
  ring.style.transform=`rotate(${k*180}deg)`;ring.style.transformOrigin='200px 200px';
  const ti=k<.33?0:k<.72?1:2;txs.forEach((p,i)=>p.classList.toggle('on',i===ti));bar.style.width=(k*100)+'%';
  /* horizontal */
