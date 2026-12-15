@@ -159,11 +159,18 @@ fm.addEventListener('input',()=>{try{localStorage.setItem('lm-form',JSON.stringi
 const nav=$('#nav'),dks=$$('.dk,.mq'),upb=$('#up'),upc=$('#upc');
 upb.addEventListener('click',()=>LEN?LEN.scrollTo(0,{duration:1.6}):scrollTo({top:0,behavior:RM?'auto':'smooth'}));let tk=false;
 /* menu: mark the section in view; blocks without their own link count towards the one before */
-const NL=$$('#mn a').map(a=>[a,$(a.getAttribute('href'))]);
+const NL=$$('#mn a').map(a=>[a,$(a.getAttribute('href'))]),mn=$('#mn'),ind=$('.ind');let navC=null;
+/* one highlight slides between the links: to the hovered one, then back to the current section */
+const pill=a=>{for(const [x] of NL)x.classList.toggle('hi',x===a);const was=mn.classList.contains('on');mn.classList.toggle('on',!!a);if(!a)return;if(!was)ind.style.transition='opacity .25s';ind.style.width=a.offsetWidth+'px';ind.style.transform=`translateX(${a.parentNode.offsetLeft}px)`;if(!was){void ind.offsetWidth;ind.style.transition=''}};
+NL.forEach(([a])=>{if(FINE)a.addEventListener('mouseenter',()=>pill(a));a.addEventListener('focus',()=>a.matches(':focus-visible')&&pill(a))});
+mn.addEventListener('mouseleave',()=>pill(navC));mn.addEventListener('focusout',()=>pill(navC));addEventListener('resize',()=>pill(navC));document.fonts?.ready.then(()=>pill(navC));
+/* footer: open the matching service, copy the address */
+$$('footer [data-k]').forEach(a=>a.addEventListener('click',()=>{$$('#kapsam details')[a.dataset.k].open=true}));
+{const b=$('#cpm'),t=b.querySelector('i'),o=t.textContent;let ct;b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(EMAIL);t.textContent='Kopyalandı'}catch(_){t.textContent=EMAIL}clearTimeout(ct);ct=setTimeout(()=>t.textContent=o,2400)})}
 const cl=(a,b,v)=>Math.max(a,Math.min(b,v));
 const onS=()=>{tk=false;const y=scrollY,vh=innerHeight;vel+=(y-lastY);nav.classList.toggle('s',y>20);nav.classList.toggle('hide',y>lastY&&y>vh*1.2&&!nav.classList.contains('open'));lastY=y;
  nav.classList.toggle('on-dk',dks.some(d=>{const r=d.getBoundingClientRect();return r.top<=40&&r.bottom>40}));
- {let c=null;for(const [a,t] of NL)if(t.getBoundingClientRect().top<=vh*.45)c=a;for(const [a] of NL)a===c?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}
+ {let c=null;for(const [a,t] of NL)if(t.getBoundingClientRect().top<=vh*.45)c=a;if(c!==navC){navC=c;for(const [a] of NL)a===c?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');pill(c)}}
  /* moon */
  const r=st.getBoundingClientRect(),k=cl(0,1,-r.top/(r.height-vh));
  /* moon -> crescent -> rind: the final offset (45) and angle (-37deg) are those of the two arcs in the logo icon */
@@ -199,7 +206,7 @@ if(!RM&&FINE){
  const cur=$('#cur'),clb=$('#clb');let cx=0,cy=0,tx=0,ty=0,cT=performance.now();
  addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY});
  const loop=t=>{const q=1-.8**Math.max(0,Math.min(3,(t-cT)*.06));cT=t;cx+=(tx-cx)*q;cy+=(ty-cy)*q;cur.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)};requestAnimationFrame(loop);
- document.addEventListener('mouseover',e=>{const t=e.target;let l='';
+ document.addEventListener('mouseover',e=>{const t=e.target;let l='';cur.style.opacity=t.closest('nav')?0:1;
   if(t.closest('#phy'))return;if(t.closest('.sc'))l='Kaydır';else if(t.closest('a,button,label')&&!t.closest('nav'))l=(t.closest('[data-c]')||{}).dataset?.c||'Tıkla';
   cur.classList.toggle('h',!!l);clb.textContent=l});
  $$('.mag').forEach(m=>{m.addEventListener('mousemove',e=>{const r=m.getBoundingClientRect();m.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.3}px,${(e.clientY-r.top-r.height/2)*.4}px)`});m.addEventListener('mouseleave',()=>m.style.transform='')});

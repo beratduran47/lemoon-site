@@ -79,47 +79,46 @@ nav .logo{transition:color .3s}
 </div>
 
 <style>
-nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,color .3s,transform .4s var(--e)}
-nav .w{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:92px;gap:24px;transition:height .4s var(--e)}
-nav.s .w{height:70px}
-nav .logo{display:block;width:128px;height:28px;color:var(--k);transition:color .3s}
-nav ul{display:flex;gap:clamp(30px,5.4vw,104px);list-style:none;margin:0;padding:0;font-weight:500;font-size:15px}
-nav ul a{text-decoration:none;display:flex;align-items:center;white-space:nowrap;min-height:44px;position:relative}
-nav ul a::before{content:"";position:absolute;left:-15px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:currentColor;transform:scale(0);transition:transform .35s var(--e)}
-nav ul a:hover::before,nav ul a[aria-current]::before{transform:none}
-nav.on-dk ul a::before{background:var(--z)}
-nav .rl{display:block;overflow:hidden;height:1.5em;line-height:1.5}
-nav .rl span{display:block;transition:transform .45s var(--e)}
-nav .rl span::after{content:attr(data-t);display:block}
+/* at the top the bar is bare; once scrolled it closes into a floating capsule, without moving the logo or the button */
+nav{position:fixed;inset:0 0 auto;z-index:50;transition:transform .5s var(--e);--pl:26px;--pr:12px}
+nav .w{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;height:72px;margin:12px calc(var(--gx) - var(--pr)) 0 calc(var(--gx) - var(--pl));padding:0 var(--pr) 0 var(--pl);border-radius:36px;color:var(--k);transition:background .4s,color .3s,box-shadow .4s,height .4s var(--e)}
+nav .logo{display:block;width:128px;height:28px;color:inherit}
+nav ul{display:flex;gap:clamp(4px,2vw,40px);list-style:none;margin:0;padding:0;font-weight:500;font-size:15px;position:relative}
+nav ul a{display:flex;align-items:center;min-height:44px;padding:0 18px;text-decoration:none;white-space:nowrap;position:relative;z-index:1;transition:color .25s}
+nav .ind{position:absolute;z-index:0;left:0;top:0;height:44px;width:0;border-radius:22px;background:var(--k);opacity:0;pointer-events:none;transition:transform .45s var(--e),width .45s var(--e),opacity .25s,background .3s}
+nav ul.on .ind{opacity:1}
+nav ul a.hi{color:var(--z)}
+nav .btn{white-space:nowrap;min-height:48px;padding:0 22px 0 18px;gap:9px;font-size:15px;background:var(--k);color:var(--z)}
 nav .btn svg{width:15px;height:18px;transition:transform .6s var(--e)}nav .btn:hover svg{transform:rotate(180deg)}
-nav .btn{min-height:44px;padding:0 20px 0 16px;gap:9px;font-size:15px;background:var(--k);color:var(--z)}
-nav.s{background:rgba(233,216,92,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-nav.on-dk{color:var(--c)}nav.on-dk .logo{color:var(--z)}nav.on-dk .btn{background:var(--z);color:var(--k)}nav.on-dk.s{background:rgba(10,10,10,.86)}
-nav.hide{transform:translateY(-100%)}
-nav .rt{display:flex;align-items:center;justify-content:flex-end;gap:10px}
-@media(min-width:821px) and (hover:hover){nav ul a:hover .rl span{transform:translateY(-50%)}}
-nav .mb{display:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;position:relative}
-nav .mb i{position:absolute;left:11px;right:11px;top:21px;height:2px;border-radius:2px;background:currentColor;transform:translateY(-4px);transition:transform .3s var(--e)}
+nav .rt{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+nav.s .w,nav.open .w{background:var(--k);color:var(--c)}
+nav.s .logo,nav.open .logo{color:var(--z)}
+nav.s .btn,nav.open .btn,nav.s .ind{background:var(--z);color:var(--k)}
+nav.s ul a.hi{color:var(--k)}
+nav.s.on-dk .w{background:var(--g);box-shadow:inset 0 0 0 1px #34342f}
+nav.s :focus-visible,nav.open :focus-visible{outline-color:var(--z)}
+nav.hide{transform:translateY(-110%)}
+nav .mb{display:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;position:relative}
+nav .mb i{position:absolute;left:13px;right:13px;top:23px;height:2px;border-radius:2px;background:currentColor;transform:translateY(-4px);transition:transform .3s var(--e)}
 nav .mb i+i{transform:translateY(4px)}
 nav.open .mb i{transform:rotate(45deg)}nav.open .mb i+i{transform:rotate(-45deg)}
+@media(max-width:1000px){nav ul{gap:0}nav ul a{padding:0 13px}nav .btn{padding:0 20px}nav .btn svg{display:none}}
 @media(max-width:820px){
-nav .w{display:flex;justify-content:space-between;height:76px;gap:16px}
-nav .btn{padding:0 20px}nav .btn svg{display:none}
-nav .rl span::after{display:none}nav ul a::before{display:none}nav ul a[aria-current]::after{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;margin-left:auto}
+nav{--pl:14px;--pr:6px}
+nav .w{display:flex;justify-content:space-between;gap:12px;height:60px;margin-top:8px}
+nav .btn{padding:0 20px}nav .btn svg,nav .ind{display:none}
 .js nav .mb{display:block}
-nav ul{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:4px max(5vw,16px) 24px;background:var(--z);font-size:28px;font-weight:600;letter-spacing:-.03em;visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .35s var(--e),visibility 0s .25s}
-nav ul a{padding:12px 0}
-nav li+li{border-top:1.5px solid rgba(10,10,10,.15)}
-nav.open,nav.open.s{background:var(--z);transform:none}
-nav.open ul{visibility:visible;opacity:1;transform:none;transition:opacity .25s,transform .35s var(--e),visibility 0s}
-nav.on-dk.open,nav.on-dk.open.s,nav.on-dk ul{background:var(--k)}
-nav.on-dk li+li{border-color:#3a3a37}
-nav.on-dk :focus-visible{outline-color:var(--z)}}
-@media(max-width:359px){nav .w{gap:8px}nav .logo{width:100px}}
+nav ul,nav.s ul{position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;gap:0;padding:12px 22px;background:var(--k);color:var(--c);border-radius:28px;font-size:28px;font-weight:600;letter-spacing:-.03em;visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity .25s,transform .35s var(--e),visibility 0s .25s}
+nav.s.on-dk ul{background:var(--g)}
+nav ul a{padding:12px 0}nav ul a.hi,nav.s ul a.hi{color:var(--z)}
+nav li+li{border-top:1px solid #34342f}
+nav.open{transform:none}
+nav.open ul{visibility:visible;opacity:1;transform:none;transition:opacity .25s,transform .35s var(--e),visibility 0s}}
+@media(max-width:359px){nav .w{gap:4px}nav .logo{width:100px}nav .btn{padding:0 16px}}
 </style>
 <nav id="nav" aria-label="Ana menü"><div class="w">
 <a href="#top" aria-label="Lemoon ana sayfa"><svg class="logo"><use href="#wm"/></svg></a>
-<ul id="mn"><li><a href="#hizmetler"><span class="rl"><span data-t="Hizmetler">Hizmetler</span></span></a></li><li><a href="#surec"><span class="rl"><span data-t="Süreç">Süreç</span></span></a></li><li><a href="#vaka"><span class="rl"><span data-t="İşler">İşler</span></span></a></li><li><a href="#sorular"><span class="rl"><span data-t="Sorular">Sorular</span></span></a></li><li><a href="#iletisim"><span class="rl"><span data-t="İletişim">İletişim</span></span></a></li></ul>
+<ul id="mn"><li><a href="#hizmetler">Hizmetler</a></li><li><a href="#surec">Süreç</a></li><li><a href="#vaka">İşler</a></li><li><a href="#sorular">Sorular</a></li><li><a href="#iletisim">İletişim</a></li><li class="ind" aria-hidden="true"></li></ul>
 <div class="rt"><a class="btn mag" href="#iletisim" data-c="Başla"><svg aria-hidden="true" viewBox="0 0 182.5 223"><use href="#lm"/></svg>Teklif al</a><button class="mb" id="mb" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="mn"><i></i><i></i></button></div>
 </div></nav>
 
@@ -455,12 +454,20 @@ details[open]>summary::after{transform:rotate(45deg)}
 <style>
 .fw{position:relative;z-index:0}
 footer{background:var(--z);color:var(--k);padding:clamp(56px,8vw,96px) 0 28px;overflow:hidden}
-footer .tp{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px}
+footer .tp{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:32px}
+footer .tp p{margin-top:16px;max-width:30em;color:#2b2810}
+footer .ac2{display:flex;flex-wrap:wrap;gap:12px}
+footer .ac2 button{background:none;color:var(--k);box-shadow:inset 0 0 0 2px var(--k)}footer .ac2 button:hover{background:var(--k);color:var(--z)}
+footer .ac2 button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 footer h2{font-size:clamp(30px,3.6vw,48px);max-width:12em}
-footer .ls{display:flex;gap:44px;flex-wrap:wrap}
-footer .ls div{display:grid;gap:8px;align-content:start}
-footer .ls b{font-size:14px;color:var(--t);font-weight:500}
-footer .ls a{text-decoration:none;font-weight:500}footer .ls a:hover{text-decoration:underline}
+footer .ls{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:40px clamp(24px,4vw,72px);margin-top:clamp(44px,6vw,80px);border-top:2px solid var(--k);padding-top:26px}
+footer .ls>div{display:grid;gap:2px;align-content:start;justify-items:start}
+footer .ls b{font-size:14px;color:var(--t);font-weight:500;margin-bottom:8px}
+footer .ls a{display:inline-flex;align-items:center;min-height:36px;text-decoration:none;font-weight:500;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 5px)/0 2px no-repeat;transition:background-size .4s var(--e)}
+footer .ls a:hover{background-size:100% 2px}
+footer .ls small{font-size:14px;color:var(--t)}footer .ls small:not(:first-of-type){margin-top:14px}
+@media(max-width:820px){footer .ls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 20px}footer .ls a{min-height:44px;background-position:0 calc(100% - 9px)}}
+@media(max-width:480px){footer .ls>div:last-child{grid-column:1/-1}footer .ls>div:nth-child(3){grid-column:1/-1;order:5}}
 footer .gp{perspective:900px;margin-top:clamp(48px,7vw,96px)}
 footer .gw{display:block;width:100%;aspect-ratio:1167.8/249.0;color:var(--k);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--e)}
 footer .bt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:24px;font-size:14px;color:var(--t)}
@@ -469,12 +476,14 @@ footer .bt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;ma
 <footer id="ft" class="sh">
 <div class="w">
 <div class="tp">
-<h2 class="rv">Sıradaki işimiz seninki olsun<span class="dt">.</span></h2>
-<div class="ls">
-<div><b>Sayfa</b><a href="#hizmetler">Hizmetler</a><a href="#surec">Süreç</a><a href="#vaka">İşler</a><a href="#sorular">Sorular</a><a href="#iletisim">İletişim</a></div>
-<div><b>Takip et</b><a href="https://www.instagram.com/lemoon.tr/" target="_blank" rel="noopener">Instagram</a><span>@lemoon.tr</span></div>
-<div><b>Bize yaz</b><a href="mailto:info@lemoontr.com">info@lemoontr.com</a><a href="mailto:destek@lemoontr.com">destek@lemoontr.com</a></div>
+<div><h2 class="rv">Sıradaki işimiz seninki olsun.</h2><p>Aklındaki projeyi birkaç cümleyle yaz. Kapsamı birlikte çıkaralım, teklifini hazırlayalım.</p></div>
+<div class="ac2"><a class="btn b1 mag" href="#iletisim">Teklif al <span aria-hidden="true">→</span></a><button class="btn" type="button" id="cpm" aria-live="polite"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5h8v8h-8zM2.5 10.5v-8h8"/></svg><i style="font-style:normal">E-postayı kopyala</i></button></div>
 </div>
+<div class="ls">
+<div><b>Hizmetler</b><a href="#kapsam" data-k="0">Marka kimliği</a><a href="#kapsam" data-k="1">Sosyal medya yönetimi</a><a href="#kapsam" data-k="2">Reklam yönetimi</a><a href="#kapsam" data-k="3">Web tasarım</a></div>
+<div><b>Sayfa</b><a href="#surec">Süreç</a><a href="#vaka">İşler</a><a href="#neden">Neden Lemoon?</a><a href="#sorular">Sorular</a></div>
+<div><b>Takip et</b><a href="https://www.instagram.com/lemoon.tr/" target="_blank" rel="noopener">Instagram ↗</a><small>@lemoon.tr</small></div>
+<div><b>Bize yaz</b><small>Yeni projeler</small><a href="mailto:info@lemoontr.com">info@lemoontr.com</a><small>Destek</small><a href="mailto:destek@lemoontr.com">destek@lemoontr.com</a></div>
 </div>
 <div class="gp" id="gp"><svg class="gw" role="img" aria-label="lemoon."><use href="#wm"/></svg></div>
 <div class="bt"><span>© 2026 Lemoon. Bağımsız kreatif reklam ajansı. Tüm hakları saklıdır.</span><span><a href="/gizlilik.html" style="text-decoration:none;font-weight:500">Gizlilik &amp; KVKK</a> · <a href="#top" style="text-decoration:none;font-weight:500">Başa dön ↑</a></span></div>
