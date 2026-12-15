@@ -14,7 +14,7 @@ let fin=false,LEN=null;const T=[];const at=(ms,f)=>T.push(setTimeout(f,ms));
 const big=$('#big'),wds=$$('#wd span');
 const fly=()=>{const n=$('nav .logo').getBoundingClientRect(),r=big.getBoundingClientRect();pl.classList.add('s4');
  big.style.transform=`translate(${n.left}px,${n.top}px) scale(${n.width/r.width})`;big.style.left='0';big.style.top='0';};
-const finish=e=>{if(fin)return;/* e: skipped by click, so leave time for the logo to appear */const hold=e?700:300;pl.style.background='#E9D85C';fin=true;T.forEach(clearTimeout);pc.textContent='100%';
+const finish=e=>{if(fin)return;/* e: skipped by click, so leave time for the logo to appear */const hold=e?700:300;pl.style.background='#E9D85C';pl.style.color='#0A0A0A';fin=true;T.forEach(clearTimeout);pc.textContent='100%';
  wds.forEach(w=>w.classList.remove('on'));pl.classList.add('s2','s3');
  setTimeout(()=>{const r=big.getBoundingClientRect();big.style.transition='none';big.style.left=r.left+'px';big.style.top=r.top+'px';big.style.transform='none';big.style.width=r.width+'px';void big.offsetWidth;big.style.transition='';requestAnimationFrame(()=>{const n=$('nav .logo').getBoundingClientRect();pl.classList.add('s4');big.style.transform=`translate(${n.left-r.left}px,${n.top-r.top}px) scale(${n.width/r.width})`})},hold);
  setTimeout(()=>{doc.classList.add('ready');dispatchEvent(new Event('lm-ready'))},hold+600);
@@ -22,7 +22,7 @@ const finish=e=>{if(fin)return;/* e: skipped by click, so leave time for the log
  setTimeout(()=>pl.remove(),hold+1600)};
 if(RM){pl.remove();doc.classList.add('ready','hand')}else{
  scrollTo(0,0);
- wds.forEach((w,i)=>at(120+i*280,()=>{wds.forEach(x=>x.classList.remove('on'));w.classList.add('on');const z=i%2===1;pl.style.background=z?'#E9D85C':'#0A0A0A';w.style.color=z?'#0A0A0A':'#E9D85C'}));
+ wds.forEach((w,i)=>at(120+i*280,()=>{wds.forEach(x=>x.classList.remove('on'));w.classList.add('on');const z=i%2===1;pl.style.background=z?'#E9D85C':'#0A0A0A';pl.style.color=w.style.color=z?'#0A0A0A':'#E9D85C'}));
  at(120+4*280,()=>{wds.forEach(x=>x.classList.remove('on'));pl.style.background='#E9D85C';pl.classList.add('s2')});
  const t0=performance.now();const tick=t=>{if(fin)return;const k=Math.min(1,(t-t0)/2200);pc.textContent=Math.round((1-(1-k)**2)*100)+'%';if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
  at(2250,()=>finish());pl.addEventListener('click',finish)}
