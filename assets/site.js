@@ -26,8 +26,6 @@ if(RM){pl.remove();doc.classList.add('ready','hand')}else{
  at(120+4*280,()=>{wds.forEach(x=>x.classList.remove('on'));pl.style.background='#E9D85C';pl.classList.add('s2')});
  const t0=performance.now();const tick=t=>{if(fin)return;const k=Math.min(1,(t-t0)/2200);pc.textContent=Math.round((1-(1-k)**2)*100)+'%';if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
  at(2250,()=>finish());pl.addEventListener('click',finish)}
-/* grain */
-try{const g=document.createElement('canvas');g.width=g.height=140;const gx=g.getContext('2d'),im=gx.createImageData(140,140);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}gx.putImageData(im,0,0);doc.style.setProperty('--gn',`url(${g.toDataURL()})`)}catch(_){}
 /* smooth scroll */
 if(!RM&&FINE&&window.Lenis){LEN=new Lenis({lerp:.085,wheelMultiplier:1});const lr=t=>{LEN.raf(t);requestAnimationFrame(lr)};requestAnimationFrame(lr);if(!fin)LEN.stop();
  $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const h=a.getAttribute('href'),t=h.length>1&&document.querySelector(h);if(t||h==='#top'){e.preventDefault();LEN.scrollTo(h==='#top'?0:t,{offset:-70,duration:1.4})}}))}
@@ -58,9 +56,11 @@ const initPhy=()=>{
  size();
  const u0=Math.max(24,Math.min(W0,1400)/32),top=txR?hh.offsetTop+hh.offsetHeight:hc.offsetTop+hc.offsetHeight;
  /* 88 / 131: approximate pile area in u², for the small and full piece sets */
- const u=u0*Math.max(.65,Math.min(1,Math.sqrt((W0-txR)*(H0-top)*.7/((W0<600?88:131)*u0*u0))));
+ const u=u0*Math.max(.65,Math.min(1,Math.sqrt((W0-txR)*(H0-top)*.7/((W0<600?84:126)*u0*u0))));
+ /* collision outline of the slice, so pieces rest on the rind and the cut edge */
+ const HULL=[[55,0],[182,187],[142,214],[91,223],[51,212],[9,165],[0,108],[16,38]],HC=Matter.Vertices.centre(HULL.map(([x,y])=>({x,y})));
  const mk=(kind,x,y,o={})=>{let b;
-  if(kind==='lemon'){const r=u*(o.s||1);b=Bodies.circle(x,y,r,{restitution:.45,friction:.08,density:.002});b.r=r}
+  if(kind==='lemon'){const r=u*(o.s||1);const s=r*2.25/LH;b=Bodies.fromVertices(x,y,[HULL.map(([a,c])=>({x:a*s,y:c*s}))],{restitution:.3,friction:.25,density:.002});b.r=r}
   else if(kind==='moon'){const r=u*(o.s||1);b=Bodies.circle(x,y,r,{restitution:.5,friction:.05});b.r=r}
   else{ctx.font=`600 ${Math.round(u*.62)}px "DM Sans",sans-serif`;const tw=o.word?u*3.6:ctx.measureText(o.t).width+u*1.3,th=u*1.35;b=Bodies.rectangle(x,y,tw,th,{chamfer:{radius:th/2},restitution:.35,friction:.1});b.tw=tw;b.th=th;b.t=o.t;b.word=o.word}
   b.kind=kind;b.v=o.v||0;Body.setAngle(b,(Math.random()-.5)*1.2);Composite.add(eng.world,b);bodies.push(b);return b};
@@ -69,11 +69,12 @@ const initPhy=()=>{
  SV.forEach(t=>items.push(['chip',{t}]));items.push(['chip',{word:1}]);
  for(let i=0;i<Math.round(11*nW);i++)items.push(['lemon',{s:.9+Math.random()*.9,v:i%4}]);
  for(let i=0;i<Math.round(4*nW);i++)items.push(['moon',{s:.5+Math.random()*.7,v:i%2}]);
- const drop=()=>items.sort(()=>Math.random()-.5).forEach(([k,o],i)=>setTimeout(()=>mk(k,(x=>x+Math.random()*(W0*.95-x))(Math.max(W0*.35,txR+u*2)),-80-Math.random()*200,o),RM?0:200+i*90));
+ const drop=()=>[...items.sort(()=>Math.random()-.5),['lemon',{s:W0<600?1.9:2.9,v:0}]].forEach(([k,o],i)=>setTimeout(()=>mk(k,(x=>x+Math.random()*(W0*.95-x))(Math.max(W0*.35,txR+u*2)),-80-Math.random()*200,o),RM?0:200+i*90));
  doc.classList.contains('ready')?drop():addEventListener('lm-ready',drop,{once:true});
  if(FINE){const m=Mouse.create(cv);m.pixelRatio=1;const mc=MouseConstraint.create(eng,{mouse:m,constraint:{stiffness:.2,render:{visible:false}}});
   m.element.removeEventListener('mousewheel',m.mousewheel);m.element.removeEventListener('DOMMouseScroll',m.mousewheel);m.element.removeEventListener('wheel',m.mousewheel);Composite.add(eng.world,mc);
   cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};bodies.forEach(b=>{const dx=b.position.x-p.x,dy=b.position.y-p.y,d=Math.hypot(dx,dy);if(d<u*2.2&&d>1&&!mc.body){Body.applyForce(b,b.position,{x:dx/d*.0025*b.mass,y:dy/d*.0025*b.mass})}})})}
+ if(FINE){const cu=$('#cur'),cb=$('#clb');cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect(),o=e.buttons||Matter.Query.point(bodies,{x:e.clientX-r.left,y:e.clientY-r.top}).length>0;cv.style.cursor=o?(e.buttons?'grabbing':'grab'):'';cu.classList.toggle('h',!!o);cb.textContent=o?'Sürükle':''})}
  let down=null;cv.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY,t:Date.now()});
  cv.addEventListener('pointerup',e=>{if(!down)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(Math.hypot(e.clientX-down.x,e.clientY-down.y)<6&&Date.now()-down.t<400&&!Matter.Query.point(bodies,{x,y}).length){
@@ -82,7 +83,7 @@ const initPhy=()=>{
    bodies.forEach(b=>{const dx=b.position.x-x,dy=b.position.y-y,d=Math.hypot(dx,dy);if(d<u*5&&d>1)Body.applyForce(b,b.position,{x:dx/d*.02*b.mass,y:dy/d*.03*b.mass-.01*b.mass})})}down=null});
  const draw=()=>{ctx.clearRect(0,0,W0,H0);
   for(const b of bodies){const {x,y}=b.position;ctx.save();ctx.translate(x,y);ctx.rotate(b.angle);
-   if(b.kind==='lemon'){const s=b.r*2.25/LH;ctx.scale(s,s);ctx.translate(-LW/2,-LH/2);ctx.fillStyle=b.v===3?'#F6F2EA':'#0A0A0A';ctx.fill(LP)}
+   if(b.kind==='lemon'){const s=b.r*2.25/LH;ctx.scale(s,s);ctx.translate(-HC.x,-HC.y);ctx.fillStyle=b.v===3?'#F6F2EA':'#0A0A0A';ctx.fill(LP)}
    else if(b.kind==='moon'){ctx.beginPath();ctx.arc(0,0,b.r,0,7);if(b.v){ctx.lineWidth=2.5;ctx.strokeStyle='#0A0A0A';ctx.stroke()}else{ctx.fillStyle='#0A0A0A';ctx.fill()}}
    else{const w=b.tw,h=b.th;ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,h/2);ctx.fillStyle=b.word?'#F6F2EA':'#0A0A0A';ctx.fill();
     if(b.word){const ww=w*.72,s=ww/WW;ctx.save();ctx.translate(-ww/2,-WH*s/2);ctx.scale(s,s);ctx.fillStyle='#0A0A0A';ctx.fill(WP);ctx.restore()}
@@ -127,7 +128,6 @@ const sp=[...mf.children];
 /* case */
 const C=[['#E9D85C',42,'Lemon Zest'],['#0A0A0A',42,'Midnight Ink'],['#F6F2EA',10,'Moon Cream'],['#D9C84A',4,'Peel'],['#5C5528',2,'Pith']];
 $('#sw').innerHTML=C.map(c=>`<span style="background:${c[0]};--w:${c[1]}" title="${c[2]} ${c[0]}"></span>`).join('');
-$('#gr').innerHTML=Array.from({length:6},(_,i)=>{const z=i%2===0;return`<i style="background:${z?'var(--z)':'#1E1E1C'};color:${z?'var(--k)':'var(--z)'}">${i===2||i===3?L:''}</i>`}).join('');
 
 /* form */
 const TM=['Hemen','1 ay içinde','1–3 ay içinde','Esnek'];
@@ -190,7 +190,7 @@ matchMedia('(max-width:820px)').addEventListener('change',()=>menu(false));
 
 /* nav scramble */
 const CH='abcçdefgğhıijklmnoöprsştuüvyz';
-$$('.scr').forEach(a=>{const o=a.textContent;a.addEventListener('mouseenter',()=>{if(RM)return;let f=0;const iv=setInterval(()=>{a.textContent=o.split('').map((c,i)=>i<f/2?c:CH[Math.floor(Math.random()*CH.length)]).join('');if(++f>o.length*2){clearInterval(iv);a.textContent=o}},28)})});
+$$('.scr').forEach(a=>{const o=a.textContent;a.addEventListener('mouseenter',()=>{if(RM)return;a.style.width=a.offsetWidth+'px';let f=0;const iv=setInterval(()=>{a.textContent=o.split('').map((c,i)=>i<f/2?c:CH[Math.floor(Math.random()*CH.length)]).join('');if(++f>o.length*2){clearInterval(iv);a.textContent=o;a.style.width=''}},28)})});
 
 /* cursor, magnet, footer tilt */
 if(!RM&&FINE){
@@ -198,7 +198,7 @@ if(!RM&&FINE){
  addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY});
  const loop=t=>{const q=1-.8**Math.max(0,Math.min(3,(t-cT)*.06));cT=t;cx+=(tx-cx)*q;cy+=(ty-cy)*q;cur.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)};requestAnimationFrame(loop);
  document.addEventListener('mouseover',e=>{const t=e.target;let l='';
-  if(t.closest('#phy'))l='Sürükle';else if(t.closest('.sc'))l='Kaydır';else if(t.closest('a,button,label'))l=(t.closest('[data-c]')||{}).dataset?.c||'Tıkla';
+  if(t.closest('#phy'))return;if(t.closest('.sc'))l='Kaydır';else if(t.closest('a,button,label'))l=(t.closest('[data-c]')||{}).dataset?.c||'Tıkla';
   cur.classList.toggle('h',!!l);clb.textContent=l});
  $$('.mag').forEach(m=>{m.addEventListener('mousemove',e=>{const r=m.getBoundingClientRect();m.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.3}px,${(e.clientY-r.top-r.height/2)*.4}px)`});m.addEventListener('mouseleave',()=>m.style.transform='')});
  const gp=$('#gp'),gw=gp.firstElementChild;
