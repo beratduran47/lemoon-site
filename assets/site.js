@@ -35,7 +35,7 @@ if(!RM&&FINE&&window.Lenis){LEN=new Lenis({lerp:.085,wheelMultiplier:1});const l
 const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});$$('.rv').forEach(el=>ro.observe(el));
 /* marquee with scroll velocity */
 const SV=['Marka kimliği','Sosyal medya','Reklam yönetimi','Web tasarım'];
-const row=[...SV,'Taze fikir','Sakin özgüven'].map(s=>`<span>${s}${L}</span>`).join('');
+const row=[...SV,'Strateji','Kreatif fikir'].map(s=>`<span>${s}${L}</span>`).join('');
 $('#m1').innerHTML=row.repeat(6);$('#m2').innerHTML=row.repeat(6);
 let mx1=0,vel=0,lastY=scrollY;
 
@@ -51,7 +51,8 @@ const initPhy=()=>{
   Composite.remove(eng.world,walls);const t=200;
   walls=[Bodies.rectangle(W0/2,H0+t/2,W0*3,t,{isStatic:true}),Bodies.rectangle(-t/2,H0/2,t,H0*4,{isStatic:true}),Bodies.rectangle(W0+t/2,H0/2,t,H0*4,{isStatic:true})];
   /* wide screens: invisible block over the text column, so pieces never rest on the copy or buttons */
-  txR=W0>=900?hw.offsetLeft+Math.max(hp.offsetLeft+hp.offsetWidth,hb.offsetLeft+hb.offsetWidth)+16:0;
+  const hr=document.createRange();hr.selectNodeContents(hh);const hR=Math.max(...[...hr.getClientRects()].filter(r=>r.width<hh.offsetWidth-1).map(r=>r.right),0);
+  txR=W0>=900?Math.max(hR,hw.offsetLeft+Math.max(hp.offsetLeft+hp.offsetWidth,hb.offsetLeft+hb.offsetWidth))+16:0;
   if(txR){const b=hc.offsetTop+hc.offsetHeight+12;walls.push(Bodies.rectangle(txR/2,b/2-500,txR,b+1000,{isStatic:true}))}
   Composite.add(eng.world,walls)};
  size();
@@ -107,10 +108,10 @@ $('#pv').addEventListener('click',()=>sStep(-1));$('#nx').addEventListener('clic
 
 /* process tabs */
 const P=[
-{t:'Keşif',d:'Markanı, rakiplerini ve hedef kitleni dinliyoruz. Neyin işe yaradığını, neyin yaramadığını birlikte netleştiriyoruz.',x:['Tanışma görüşmesi','Marka ve pazar analizi','Hedeflerin netleşmesi']},
-{t:'Strateji',d:'Markanın ne söyleyeceğine ve nasıl söyleyeceğine karar veriyoruz. Her adımı tek bir yöne bağlıyoruz.',x:['Konumlandırma','Ses tonu','Yol haritası']},
-{t:'Tasarım',d:'Strateji görünür hale geliyor: kimlik, içerik, reklam ve web aynı dilde üretiliyor.',x:['Kimlik ve sistem','İçerik ve kreatif','Web ve arayüz']},
-{t:'Büyüme',d:'Yayına alıyor, ölçüyor ve iyileştiriyoruz. Sakin ama sürekli bir ilerleme.',x:['Yayın ve kampanyalar','Ölçüm ve raporlama','Sürekli iyileştirme']}];
+{t:'Keşif',d:'İşini, müşterini ve rakiplerini tanıyoruz. Neyin iyi çalıştığını, neyin değişmesi gerektiğini ve projenin hedefini seninle birlikte netleştiriyoruz.',x:['Tanışma görüşmesi','Marka ve rakip analizi','Hedef ve kapsam']},
+{t:'Strateji',d:'Markanın kime, neyi, nasıl söyleyeceğini belirliyoruz. Yön, öncelikler ve takvim onaylandıktan sonra üretime geçiyoruz.',x:['Konumlandırma ve ana mesaj','Ses tonu','Takvim ve yol haritası']},
+{t:'Tasarım',d:'Onayladığın strateji; kimliğe, içeriğe, reklama ve web sitesine dönüşüyor. Çalışmaları üretim sürerken görüyor, geri bildirimini zamanında veriyorsun.',x:['Kimlik ve tasarım sistemi','İçerik ve reklam görselleri','Web arayüzü']},
+{t:'Yayın',d:'İşi yayına alıyor, sonuçları ölçüyor ve sana raporluyoruz. Neyi sürdüreceğimize, neyi geliştireceğimize bu sonuçlara bakarak karar veriyoruz.',x:['Yayın ve kampanya kurulumu','Ölçüm ve raporlama','Düzenli iyileştirme']}];
 let pi=0,pt,fp=0;
 $('#tabs').innerHTML=P.map((p,i)=>`<button role="tab" id="t${i}" aria-selected="${!i}" aria-controls="pn">${p.t}</button>`).join('');
 const show=(i,user)=>{pi=i;fp=0;$$('#tabs button').forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.style.setProperty('--f',j<i?'100%':'0%')});const p=P[i],pn=$('#pn');pn.innerHTML=`<div><h3>${p.t}</h3><p>${p.d}</p></div><ul>${p.x.map(x=>`<li>${L}${x}</li>`).join('')}</ul>`;pn.classList.remove('fade');void pn.offsetWidth;pn.classList.add('fade');if(user)clearInterval(pt)};
@@ -120,7 +121,7 @@ if(!RM){pt=setInterval(()=>{fp+=2;$('#t'+pi).style.setProperty('--f',Math.min(fp
 
 /* manifesto */
 const mf=$('#mf');const ws=mf.textContent.trim().split(/\s+/);
-mf.innerHTML=ws.map(w=>`<span${/limon|ay|kalıcı\.|sakin/i.test(w)?' data-y':''}>${w}</span>`).join(' ');
+mf.innerHTML=ws.map(w=>`<span${/^(neden|dikkat|etsin\?|fikri|tasarlar,)$/i.test(w)?' data-y':''}>${w}</span>`).join(' ');
 const sp=[...mf.children];
 
 /* case */
@@ -129,30 +130,30 @@ $('#sw').innerHTML=C.map(c=>`<span style="background:${c[0]};--w:${c[1]}" title=
 $('#gr').innerHTML=Array.from({length:6},(_,i)=>{const z=i%2===0;return`<i style="background:${z?'var(--z)':'#1E1E1C'};color:${z?'var(--k)':'var(--z)'}">${i===2||i===3?L:''}</i>`}).join('');
 
 /* form */
-const TM=['Acil','1 ay içinde','1–3 ay','Esnek'];
-$('#svc').innerHTML=SV.map((s,i)=>`<label><input type="checkbox" name="svc" value="${s}" id="s${i}"><span>${s}</span></label>`).join('');
+const TM=['Hemen','1 ay içinde','1–3 ay içinde','Esnek'];
+$('#svc').innerHTML=[...SV,'Henüz emin değilim'].map((s,i)=>`<label><input type="checkbox" name="svc" value="${s}" id="s${i}"><span>${s}</span></label>`).join('');
 $('#tm').innerHTML=TM.map((s,i)=>`<label><input type="radio" name="tm" value="${s}" id="m${i}"${i===3?' checked':''}><span>${s}</span></label>`).join('');
 const fm=$('#fm');
-const upd=()=>{const v=$$('#svc input:checked').map(x=>x.value);$('#o1').textContent=v.length?v.join(', '):'Henüz seçilmedi';$('#o2').textContent=(fm.querySelector('[name=tm]:checked')||{}).value||'Esnek';$('#o3').textContent=$('#br').value.trim()||'—'};
+const upd=()=>{const v=$$('#svc input:checked').map(x=>x.value);$('#o1').textContent=v.length?v.join(', '):'Henüz seçilmedi';$('#o2').textContent=(fm.querySelector('[name=tm]:checked')||{}).value||'Esnek';$('#o3').textContent=$('#br').value.trim()||'Belirtilmedi';$('#o4').textContent=$('#bg').value.trim()||'Belirtilmedi'};
 fm.addEventListener('input',upd);fm.addEventListener('change',upd);
 /* validation: messages appear on submit, then clear as each field is fixed */
-const CK={svc:()=>$('#svc input:checked')?'':'En az bir hizmet seç.',nm:()=>$('#nm').value.trim()?'':'Adını yaz.',em:()=>{const m=$('#em');return!m.value.trim()?'E-posta adresini yaz.':/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.value.trim())?'':'E-posta adresi eksik ya da hatalı. Örnek: sen@markan.com'}};
+const CK={svc:()=>$('#svc input:checked')?'':'En az bir hizmet seç. Karar veremediysen “Henüz emin değilim” seçeneğini işaretle.',nm:()=>$('#nm').value.trim()?'':'Adını yaz.',em:()=>{const m=$('#em');return!m.value.trim()?'Sana dönebilmemiz için e-posta adresini yaz.':/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.value.trim())?'':'E-posta adresi eksik ya da hatalı. Örnek: sen@markan.com'}};
 const mark=k=>{const m=CK[k]();$('#e-'+k).textContent=m;if(k!=='svc')$('#'+k).setAttribute('aria-invalid',!!m);return!m};
 const recheck=()=>Object.keys(CK).forEach(k=>{if($('#e-'+k).textContent)mark(k)});
 fm.addEventListener('input',recheck);
 fm.addEventListener('submit',e=>{e.preventDefault();upd();
  const bad=Object.keys(CK).filter(k=>!mark(k));
  if(bad.length){$('#ok').classList.remove('v');(bad[0]==='svc'?$('#svc input'):$('#'+bad[0])).focus();return}
- const body=`Merhaba Lemoon,\n\nHizmetler: ${$('#o1').textContent}\nZamanlama: ${$('#o2').textContent}\nMarka: ${$('#o3').textContent}\n\n${$('#ms').value.trim()}\n\n${$('#nm').value.trim()}\n${$('#em').value.trim()}`;
- const href=`mailto:${EMAIL}?subject=${encodeURIComponent('Yeni proje — '+($('#br').value.trim()||'Lemoon'))}&body=${encodeURIComponent(body)}`;
+ const body=`Merhaba Lemoon,\n\nHizmetler: ${$('#o1').textContent}\nBaşlangıç: ${$('#o2').textContent}\nMarka: ${$('#o3').textContent}\nBütçe: ${$('#o4').textContent}\n\n${$('#ms').value.trim()}\n\n${$('#nm').value.trim()}\n${$('#em').value.trim()}`;
+ const href=`mailto:${EMAIL}?subject=${encodeURIComponent('Teklif talebi: '+($('#br').value.trim()||$('#nm').value.trim()))}&body=${encodeURIComponent(body)}`;
  const ok=$('#ok');ok.textContent='';
- const p=document.createElement('p');p.textContent='Talebin hazır. E-posta uygulaman açılmadıysa metni kopyalayıp '+EMAIL+' adresine gönder.';
+ const p=document.createElement('p');p.textContent='Mesajın hazır. Bize ulaşması için e-posta uygulamanda “Gönder”e bas. Uygulama açılmadıysa metni kopyalayıp '+EMAIL+' adresine gönderebilirsin.';
  const a=document.createElement('a');a.href=href;a.textContent='E-postada aç →';a.style.display='inline-block';a.style.marginTop='8px';
  const b=document.createElement('button');b.type='button';b.textContent='Metni kopyala';b.style.marginLeft='12px';
  b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(body);b.textContent='Kopyalandı'}catch(_){b.textContent='Kopyalanamadı'}});
  ok.append(p,a,b);ok.classList.add('v');try{location.href=href}catch(_){}});
-try{const d=JSON.parse(localStorage.getItem('lm-form')||'{}');['nm','em','br','ms'].forEach(k=>{if(d[k])$('#'+k).value=d[k]});upd()}catch(_){}
-fm.addEventListener('input',()=>{try{localStorage.setItem('lm-form',JSON.stringify({nm:$('#nm').value,em:$('#em').value,br:$('#br').value,ms:$('#ms').value}))}catch(_){}});
+try{const d=JSON.parse(localStorage.getItem('lm-form')||'{}');['nm','em','br','bg','ms'].forEach(k=>{if(d[k])$('#'+k).value=d[k]});upd()}catch(_){}
+fm.addEventListener('input',()=>{try{localStorage.setItem('lm-form',JSON.stringify({nm:$('#nm').value,em:$('#em').value,br:$('#br').value,bg:$('#bg').value,ms:$('#ms').value}))}catch(_){}});
 
 /* scroll loop */
 const nav=$('#nav'),dks=$$('.dk,.mq'),upb=$('#up'),upc=$('#upc');
@@ -197,7 +198,7 @@ if(!RM&&FINE){
  addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY});
  const loop=t=>{const q=1-.8**Math.max(0,Math.min(3,(t-cT)*.06));cT=t;cx+=(tx-cx)*q;cy+=(ty-cy)*q;cur.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)};requestAnimationFrame(loop);
  document.addEventListener('mouseover',e=>{const t=e.target;let l='';
-  if(t.closest('#phy'))l='Sürükle';else if(t.closest('.sc'))l='Keşfet';else if(t.closest('a,button,label'))l=(t.closest('[data-c]')||{}).dataset?.c||'Tıkla';
+  if(t.closest('#phy'))l='Sürükle';else if(t.closest('.sc'))l='Kaydır';else if(t.closest('a,button,label'))l=(t.closest('[data-c]')||{}).dataset?.c||'Tıkla';
   cur.classList.toggle('h',!!l);clb.textContent=l});
  $$('.mag').forEach(m=>{m.addEventListener('mousemove',e=>{const r=m.getBoundingClientRect();m.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.3}px,${(e.clientY-r.top-r.height/2)*.4}px)`});m.addEventListener('mouseleave',()=>m.style.transform='')});
  const gp=$('#gp'),gw=gp.firstElementChild;
