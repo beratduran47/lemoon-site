@@ -53,15 +53,19 @@ const initPhy=()=>{
  const {Engine,Bodies,Composite,Mouse,MouseConstraint,Events,Body}=Matter;
  const dpr=Math.min(2,devicePixelRatio||1),ctx=cv.getContext('2d');
  eng=Engine.create({enableSleeping:true});eng.gravity.y=1.1;
- let walls=[],txR=0;const hw=$('.hero .w'),hh=$('.hero h1'),hp=$('.hero p'),hc=$('.hero .cta'),hb=hc.lastElementChild;
+ const LID=2,IN=0xFFFFFFFF;let walls=[],txR=0,lidY=0,tilt=false;const hw=$('.hero .w'),hh=$('.hero h1'),hp=$('.hero p'),hc=$('.hero .cta'),hb=hc.lastElementChild;
  const size=()=>{W0=hero.clientWidth;H0=hero.clientHeight;cv.width=W0*dpr;cv.height=H0*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-  Composite.remove(eng.world,walls);const t=200;
+  Composite.remove(eng.world,walls);const t=400;
   walls=[Bodies.rectangle(W0/2,H0+t/2,W0*3,t,{isStatic:true}),Bodies.rectangle(-t/2,H0/2,t,H0*4,{isStatic:true}),Bodies.rectangle(W0+t/2,H0/2,t,H0*4,{isStatic:true})];
   /* wide screens: invisible block over the text column, so pieces never rest on the copy or buttons */
   const hr=document.createRange();hr.selectNodeContents(hh);const hR=Math.max(...[...hr.getClientRects()].filter(r=>r.width<hh.offsetWidth-1).map(r=>r.right),0);
   txR=W0>=900?Math.max(hR,hw.offsetLeft+Math.max(hp.offsetLeft+hp.offsetWidth,hb.offsetLeft+hb.offsetWidth))+16:0;
   if(txR){const b=hc.offsetTop+hc.offsetHeight+12;walls.push(Bodies.rectangle(txR/2,b/2-500,txR,b+1000,{isStatic:true}))}
+  /* once the device can be tilted, a lid keeps the pieces off the copy and the menu; new ones still fall in through it (see IN) */
+  lidY=txR?84:hc.offsetTop+hc.offsetHeight+10;
+  if(tilt)walls.push(Bodies.rectangle(W0/2,lidY-t/2,W0*3,t,{isStatic:true,collisionFilter:{category:LID}}),Bodies.rectangle(W0/2,-900,W0*3,t,{isStatic:true}));
   Composite.add(eng.world,walls)};
+ const slick=b=>{b.friction=.02;b.frictionStatic=.15}; /* tilted pieces should slide, not stick */
  let wake=()=>{};const stir=b=>{Matter.Sleeping.set(b,false);wake()};
  size();
  const u0=Math.max(24,Math.min(W0,1400)/32),top=txR?hh.offsetTop+hh.offsetHeight:hc.offsetTop+hc.offsetHeight;
@@ -73,8 +77,9 @@ const initPhy=()=>{
   if(kind==='lemon'){const r=u*(o.s||1);const s=r*2.25/LH;b=Bodies.fromVertices(x,y,[HULL.map(([a,c])=>({x:a*s,y:c*s}))],{restitution:.3,friction:.25,density:.002});b.r=r}
   else if(kind==='moon'){const r=u*(o.s||1);b=Bodies.circle(x,y,r,{restitution:.5,friction:.05});b.r=r}
   else{ctx.font=`600 ${Math.round(u*.62)}px "DM Sans",sans-serif`;const tw=o.word?u*3.6:ctx.measureText(o.t).width+u*1.3,th=u*1.35;b=Bodies.rectangle(x,y,tw,th,{chamfer:{radius:th/2},restitution:.35,friction:.1});b.tw=tw;b.th=th;b.t=o.t;b.word=o.word}
-  b.kind=kind;b.v=o.v||0;Body.setAngle(b,(Math.random()-.5)*1.2);Composite.add(eng.world,b);bodies.push(b);wake();return b};
- const nW=W0<600?.55:1;
+  b.kind=kind;b.v=o.v||0;b.collisionFilter.mask=IN&~LID;if(tilt)slick(b);Body.setAngle(b,(Math.random()-.5)*1.2);Composite.add(eng.world,b);bodies.push(b);wake();return b};
+ /* short phones get fewer slices, so the pile still has room to slide */
+ const nW=W0<600?(H0-top<230?.37:.55):1;
  const items=[];
  SV.forEach(t=>items.push(['chip',{t}]));items.push(['chip',{word:1}]);
  for(let i=0;i<Math.round(11*nW);i++)items.push(['lemon',{s:.9+Math.random()*.9,v:i%4}]);
@@ -100,12 +105,32 @@ const initPhy=()=>{
     else{ctx.fillStyle='#E9D85C';ctx.font=`600 ${Math.round(u*.62)}px "DM Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.t,0,2)}}
    ctx.restore()}};
  /* the loop stops when the hero is off screen or every piece has come to rest, and wake() starts it again */
+ const back=b=>{const a=Math.max(txR,0)+u*2;b.collisionFilter.mask=IN&~LID;Body.setPosition(b,{x:a+Math.random()*Math.max(1,W0-a-u*2),y:-u*3});Body.setVelocity(b,{x:0,y:0});stir(b)};
+ const keep=()=>{for(const b of bodies){const p=b.position;if(b.collisionFilter.mask!==IN&&b.bounds.min.y>lidY)b.collisionFilter.mask=IN;if(p.x<-60||p.x>W0+60||p.y>H0+60)back(b)}};
+ /* gravity eases towards the measured direction step by step, so sensor noise never shows */
+ const g={x:0,y:1},ap={x:0,y:1},turn=()=>{eng.gravity.x+=(g.x*1.2-eng.gravity.x)*.18;eng.gravity.y+=(g.y*1.2-eng.gravity.y)*.18};
  const STEP=1000/60;let pT=0,acc=0,live=false;
  const loop=t=>{if(!heroOn||!bodies.some(b=>!b.isSleeping)){live=false;draw();return}
-  acc+=Math.max(0,Math.min(50,t-pT));pT=t;while(acc>=STEP-1){Engine.update(eng,STEP);acc-=STEP}draw();requestAnimationFrame(loop)};
+  acc+=Math.max(0,Math.min(50,t-pT));pT=t;let n=0;while(acc>=STEP-1){if(tilt)turn();Engine.update(eng,STEP);acc-=STEP;n++}if(n){if(tilt)keep();draw()}requestAnimationFrame(loop)};
  wake=()=>{if(!live&&heroOn){live=true;pT=performance.now();acc=0;requestAnimationFrame(loop)}};
  new IntersectionObserver(es=>{heroOn=es.at(-1).isIntersecting;wake()}).observe(hero);
- let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{size();bodies.forEach(b=>{stir(b);if(b.position.x>W0)Body.setPosition(b,{x:W0-60,y:b.position.y})})},150)});
+ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(hero.clientWidth===W0&&hero.clientHeight===H0)return;size();bodies.forEach(b=>{stir(b);const p=b.position;if(p.x>W0-10||p.y>H0-10||(txR&&p.x<txR+u&&p.y<lidTx()))back(b);else b.collisionFilter.mask=IN&~LID})},150)});
+ const lidTx=()=>hc.offsetTop+hc.offsetHeight+12+u;
+ /* tilt: gravity follows the real one. Device axes are fixed to the hardware, so they are turned by the current screen rotation */
+ const onTilt=e=>{if(e.beta===null||e.gamma===null||!heroOn)return;
+  if(!tilt){tilt=true;size();bodies.forEach(slick)}
+  const D=Math.PI/180,B=e.beta*D,C=e.gamma*D,dx=Math.cos(B)*Math.sin(C),dy=-Math.sin(B),A=(typeof orientation==='number'?orientation:screen.orientation?.angle||0)*D,
+   sx=dx*Math.cos(A)-dy*Math.sin(A),sy=-(dx*Math.sin(A)+dy*Math.cos(A)),m=Math.hypot(sx,sy);
+  if(m<.12)return; /* lying flat: no direction, keep the last one */
+  const p=Math.min(1,.45+m*.8)/m;g.x=sx*p;g.y=sy*p;
+  /* a hand is never still: only a real change of direction wakes resting pieces */
+  if(Math.hypot(g.x-ap.x,g.y-ap.y)>.05){ap.x=g.x;ap.y=g.y;bodies.forEach(stir)}};
+ const DO=window.DeviceOrientationEvent,tb=$('#tilt'),listen=()=>addEventListener('deviceorientation',onTilt,{passive:true});
+ if(DO&&typeof DO.requestPermission==='function'){
+  /* iPhone and iPad ask for permission, and only after a tap; an earlier yes is reused silently */
+  const ask=()=>{tb.hidden=true;cv.removeEventListener('click',ask);DO.requestPermission().then(r=>r==='granted'&&listen()).catch(()=>{})};
+  DO.requestPermission().then(r=>r==='granted'&&listen()).catch(()=>{if(matchMedia('(any-pointer:coarse)').matches){tb.hidden=false;tb.addEventListener('click',ask);cv.addEventListener('click',ask)}})}
+ else if(DO&&!RM)listen();
 };
 document.fonts?.ready.then(initPhy)||initPhy();
 
